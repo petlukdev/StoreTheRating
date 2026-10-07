@@ -9,7 +9,7 @@ data class MediaItem(
     val id: Int = 0,
     val title: String,
     val type: MediaType,
-    val rating: Int,
+    val rating: Float,
     val genres: List<String>,
     val review: String
 )
