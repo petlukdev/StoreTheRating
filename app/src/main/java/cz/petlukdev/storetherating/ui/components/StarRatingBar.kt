@@ -43,6 +43,6 @@ fun StarRatingBar(
 
 @Preview(showBackground = true)
 @Composable
-fun StarRatingBarPreview() {
+private fun StarRatingBarPreview() {
     StarRatingBar(rating = 3.5f)
 }
