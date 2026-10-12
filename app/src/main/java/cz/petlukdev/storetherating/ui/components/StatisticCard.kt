@@ -61,32 +61,32 @@ fun StatisticCard(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "Přehled",
+                    text = "Summary",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = "Přečteno: $booksCount knih",
+                    text = "Read: $booksCount books",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Zhlédnuto: $moviesCount filmů a $tvShowsCount seriálů",
+                    text = "Seen: $moviesCount movies a $tvShowsCount TV shows",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Dohráno: $gameCount her",
+                    text = "Completed: $gameCount games",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Ostatní: $otherCount",
+                    text = "Other: $otherCount",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )

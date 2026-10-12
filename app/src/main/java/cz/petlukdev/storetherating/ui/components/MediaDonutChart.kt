@@ -108,7 +108,7 @@ fun MediaDonutChart(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "Celkem",
+                text = "Total",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )
