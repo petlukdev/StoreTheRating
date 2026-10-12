@@ -3,7 +3,7 @@ package cz.petlukdev.storetherating.data.local
 import androidx.room.TypeConverter
 import cz.petlukdev.storetherating.data.model.MediaType
 
-class Convertors {
+class Converters {
     @TypeConverter
     fun fromGenreList(genres: List<String>): String {
         return genres.joinToString(separator = ",")
