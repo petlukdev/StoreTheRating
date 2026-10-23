@@ -4,10 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import cz.petlukdev.storetherating.data.repository.MediaRepository
+import cz.petlukdev.storetherating.ui.add_edit.AddEditScreen
+import cz.petlukdev.storetherating.ui.add_edit.AddEditViewModel
 import cz.petlukdev.storetherating.ui.list.MediaListScreen
 import cz.petlukdev.storetherating.ui.list.MediaListViewModel
 
@@ -15,23 +19,56 @@ import cz.petlukdev.storetherating.ui.list.MediaListViewModel
 fun AppNavigation(repository: MediaRepository) {
     val navController = rememberNavController()
 
-    val viewModelFactory = object : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            if (modelClass.isAssignableFrom(MediaListViewModel::class.java)) {
-                return MediaListViewModel(repository) as T
-            }
-            throw IllegalArgumentException("Unknown ViewModel class")
-        }
-    }
-
     NavHost(navController = navController, startDestination = "list") {
         composable("list") {
-            val listViewModel: MediaListViewModel = viewModel(factory = viewModelFactory)
+            val listViewModel = viewModel<MediaListViewModel>(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return MediaListViewModel(repository) as T
+                    }
+                }
+            )
+
             MediaListScreen(
                 viewModel = listViewModel,
-                navigateToDetail = { id -> navController.navigate("detail/$id") },
+                navigateToDetail = { id -> navController.navigate("edit/$id") },    // temp
                 navigateToAdd = { navController.navigate("add") }
+            )
+        }
+
+        composable("add") { backStackEntry ->
+            val addViewModel = viewModel<AddEditViewModel>(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return AddEditViewModel(repository, backStackEntry.savedStateHandle) as T
+                    }
+                }
+            )
+
+            AddEditScreen(
+                viewModel = addViewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "edit/{mediaId}",
+            arguments = listOf(navArgument("mediaId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val editViewModel = viewModel<AddEditViewModel>(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return AddEditViewModel(repository, backStackEntry.savedStateHandle) as T
+                    }
+                }
+            )
+
+            AddEditScreen(
+                viewModel = editViewModel,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }
