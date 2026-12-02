@@ -19,6 +19,7 @@ import cz.petlukdev.storetherating.ui.components.GenreChip
 import cz.petlukdev.storetherating.ui.components.StarRatingBar
 import cz.petlukdev.storetherating.ui.symbols.ArrowBack
 import cz.petlukdev.storetherating.ui.symbols.Delete
+import cz.petlukdev.storetherating.ui.symbols.Edit
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -35,7 +36,7 @@ fun MediaDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detail díla") },
+                title = { Text("Entry detail") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -46,6 +47,12 @@ fun MediaDetailScreen(
                 },
                 actions = {
                     if (item != null) {
+                        IconButton(onClick = { onNavigateToEdit(item!!.id) }) {
+                            Icon(
+                                imageVector = Edit,
+                                contentDescription = "Edit entry"
+                            )
+                        }
                         IconButton(onClick = { showDeleteDialog = true }) {
                             Icon(
                                 imageVector = Delete,
@@ -151,17 +158,6 @@ fun MediaDetailScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Button(onClick = { onNavigateToEdit(currentItem.id) }) {
-                        Text("Edit")
-                    }
                 }
             }
         }
