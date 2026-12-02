@@ -5,9 +5,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -65,8 +67,8 @@ fun AppNavigation(repository: MediaRepository) {
 
             MediaListScreen(
                 viewModel = listViewModel,
-                navigateToDetail = { id -> navController.navigate("detail/$id") },
-                navigateToAdd = { navController.navigate("add") }
+                navigateToDetail = { id -> navController.navigateSafely("detail/$id") },
+                navigateToAdd = { navController.navigateSafely("add") }
             )
         }
 
@@ -82,7 +84,7 @@ fun AppNavigation(repository: MediaRepository) {
 
             AddEditScreen(
                 viewModel = addViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStackSafely() }
             )
         }
 
@@ -101,8 +103,8 @@ fun AppNavigation(repository: MediaRepository) {
 
             MediaDetailScreen(
                 viewModel = detailViewModel,
-                onNavigateBack = { navController.popBackStack() },
-                onNavigateToEdit = { id -> navController.navigate("edit/$id") }
+                onNavigateBack = { navController.popBackStackSafely() },
+                onNavigateToEdit = { id -> navController.navigateSafely("edit/$id") }
             )
         }
 
@@ -121,8 +123,25 @@ fun AppNavigation(repository: MediaRepository) {
 
             AddEditScreen(
                 viewModel = editViewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStackSafely() }
             )
         }
+    }
+}
+
+fun NavHostController.navigateSafely(route: String) {
+    if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) {
+        navigate(route) {
+            launchSingleTop = true
+        }
+    }
+}
+
+fun NavHostController.popBackStackSafely() {
+    if (
+        currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED &&
+        previousBackStackEntry != null
+    ) {
+        popBackStack()
     }
 }
