@@ -72,12 +72,12 @@ fun AppNavigation(repository: MediaRepository) {
             )
         }
 
-        composable("add") { backStackEntry ->
+        composable("add") {
             val addViewModel = viewModel<AddEditViewModel>(
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return AddEditViewModel(repository, backStackEntry.savedStateHandle) as T
+                        return AddEditViewModel(repository, mediaId = null) as T
                     }
                 }
             )
@@ -90,13 +90,15 @@ fun AppNavigation(repository: MediaRepository) {
 
         composable(
             route = "detail/{mediaId}",
-            arguments = listOf(navArgument("mediaId") { type = NavType.StringType })
+            arguments = listOf(navArgument("mediaId") { type = NavType.IntType })
         ) { backStackEntry ->
+            val mediaId = backStackEntry.arguments?.getInt("mediaId") ?: return@composable
+
             val detailViewModel = viewModel<MediaDetailViewModel>(
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return MediaDetailViewModel(repository, backStackEntry.savedStateHandle) as T
+                        return MediaDetailViewModel(repository, mediaId) as T
                     }
                 }
             )
@@ -110,13 +112,15 @@ fun AppNavigation(repository: MediaRepository) {
 
         composable(
             route = "edit/{mediaId}",
-            arguments = listOf(navArgument("mediaId") { type = NavType.StringType })
+            arguments = listOf(navArgument("mediaId") { type = NavType.IntType })
         ) { backStackEntry ->
+            val mediaId = backStackEntry.arguments?.getInt("mediaId")
+
             val editViewModel = viewModel<AddEditViewModel>(
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return AddEditViewModel(repository, backStackEntry.savedStateHandle) as T
+                        return AddEditViewModel(repository, mediaId = mediaId) as T
                     }
                 }
             )

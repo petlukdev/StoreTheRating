@@ -1,6 +1,5 @@
 package cz.petlukdev.storetherating.ui.add_edit
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.petlukdev.storetherating.data.local.deleteImageFromInternalStorage
@@ -28,7 +27,7 @@ data class AddEditUiState(
 
 class AddEditViewModel(
     private val repository: MediaRepository,
-    savedStateHandle: SavedStateHandle // Slouží k získání ID z navigace při úpravě existujícího záznamu
+    private val mediaId: Int? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddEditUiState())
@@ -37,7 +36,6 @@ class AddEditViewModel(
     private var originalImagePath: String? = null
 
     init {
-        val mediaId: Int? = savedStateHandle.get<String>("mediaId")?.toIntOrNull()
         if (mediaId != null) {
             viewModelScope.launch {
                 repository.getMediaStream(mediaId).collect { item ->
