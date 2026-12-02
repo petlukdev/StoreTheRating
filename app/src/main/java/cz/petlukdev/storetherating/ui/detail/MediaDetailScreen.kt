@@ -9,13 +9,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import cz.petlukdev.storetherating.ui.components.GenreChip
 import cz.petlukdev.storetherating.ui.components.StarRatingBar
 import cz.petlukdev.storetherating.ui.symbols.ArrowBack
 import cz.petlukdev.storetherating.ui.symbols.Delete
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -75,19 +79,27 @@ fun MediaDetailScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(120.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(16.dp)
-                        ),
+                        .width(140.dp)
+                        .aspectRatio(2f / 3f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = currentItem.type.icon,
-                        contentDescription = currentItem.type.displayName,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(64.dp)
-                    )
+                    if (currentItem.imagePath != null) {
+                        AsyncImage(
+                            model = File(currentItem.imagePath),
+                            contentDescription = currentItem.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Icon(
+                            imageVector = currentItem.type.icon,
+                            contentDescription = currentItem.type.displayName,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(64.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))

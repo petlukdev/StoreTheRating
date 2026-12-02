@@ -1,8 +1,11 @@
 package cz.petlukdev.storetherating.data.repository
 
 import cz.petlukdev.storetherating.data.local.MediaDao
+import cz.petlukdev.storetherating.data.local.deleteImageFromInternalStorage
 import cz.petlukdev.storetherating.data.model.MediaItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 
 class MediaRepository(private val mediaDao: MediaDao) {
     fun getAllMediaStream(): Flow<List<MediaItem>> = mediaDao.getAllMediaStream()
@@ -15,5 +18,8 @@ class MediaRepository(private val mediaDao: MediaDao) {
 
     suspend fun deleteMedia(mediaItem: MediaItem) {
         mediaDao.deleteMedia(mediaItem)
+        withContext(Dispatchers.IO) {
+            deleteImageFromInternalStorage(mediaItem.imagePath)
+        }
     }
 }

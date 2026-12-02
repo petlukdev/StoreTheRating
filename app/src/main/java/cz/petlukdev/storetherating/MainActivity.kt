@@ -19,10 +19,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val database = Room.databaseBuilder(
-            applicationContext,
-            AppDatabase::class.java,
-            "StoreTheRating_DB"
-        ).build()
+                applicationContext,
+                AppDatabase::class.java,
+                "StoreTheRating_DB"
+            ).fallbackToDestructiveMigration(false)
+             .build()
         val repository = MediaRepository(database.mediaDao())
 
         enableEdgeToEdge()

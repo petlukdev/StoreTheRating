@@ -1,21 +1,35 @@
 package cz.petlukdev.storetherating.ui.add_edit
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import cz.petlukdev.storetherating.data.local.saveImageToInternalStorage
 import cz.petlukdev.storetherating.data.model.MediaType
 import cz.petlukdev.storetherating.ui.components.GenreChip
 import cz.petlukdev.storetherating.ui.components.StarRatingBar
 import cz.petlukdev.storetherating.ui.symbols.ArrowBack
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -26,6 +40,16 @@ fun AddEditScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
+
+    val context = LocalContext.current
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val savedPath = saveImageToInternalStorage(context, uri)
+            viewModel.updateImagePath(savedPath)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -49,6 +73,46 @@ fun AddEditScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
+            Box(
+                modifier = Modifier
+                    .width(120.dp)
+                    .aspectRatio(2f / 3f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }
+                    .align(Alignment.CenterHorizontally),
+                contentAlignment = Alignment.Center
+            ) {
+                if (uiState.imagePath != null) {
+                    AsyncImage(
+                        model = File(uiState.imagePath!!),
+                        contentDescription = "Selected poster",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Text(
+                        text = "Add\nposter",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            if (uiState.imagePath != null) {
+                TextButton(
+                    onClick = { viewModel.updateImagePath(null) },
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    Text("Remove image")
+                }
+            }
+
             OutlinedTextField(
                 value = uiState.title,
                 onValueChange = viewModel::updateTitle,
@@ -69,7 +133,7 @@ fun AddEditScreen(
                     readOnly = true,
                     label = { Text("Media Type") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth()
+                    modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
                 )
                 ExposedDropdownMenu(
                     expanded = expanded,

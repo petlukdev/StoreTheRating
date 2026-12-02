@@ -3,14 +3,17 @@ package cz.petlukdev.storetherating.ui.add_edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cz.petlukdev.storetherating.data.local.deleteImageFromInternalStorage
 import cz.petlukdev.storetherating.data.model.MediaItem
 import cz.petlukdev.storetherating.data.model.MediaType
 import cz.petlukdev.storetherating.data.repository.MediaRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class AddEditUiState(
     val id: Int? = null,
@@ -19,7 +22,8 @@ data class AddEditUiState(
     val rating: Float = 0f,
     val review: String = "",
     val genres: List<String> = emptyList(),
-    val genreInput: String = ""
+    val genreInput: String = "",
+    val imagePath: String? = null
 )
 
 class AddEditViewModel(
@@ -29,6 +33,8 @@ class AddEditViewModel(
 
     private val _uiState = MutableStateFlow(AddEditUiState())
     val uiState: StateFlow<AddEditUiState> = _uiState.asStateFlow()
+
+    private var originalImagePath: String? = null
 
     init {
         val mediaId: Int? = savedStateHandle.get<String>("mediaId")?.toIntOrNull()
@@ -42,8 +48,10 @@ class AddEditViewModel(
                             type = item.type,
                             rating = item.rating,
                             review = item.review,
-                            genres = item.genres
+                            genres = item.genres,
+                            imagePath = item.imagePath
                         )
+                        originalImagePath = item.imagePath
                     }
                 }
             }
@@ -59,6 +67,8 @@ class AddEditViewModel(
     fun updateReview(newReview: String) = _uiState.update { it.copy(review = newReview) }
 
     fun updateGenreInput(input: String) = _uiState.update { it.copy(genreInput = input) }
+
+    fun updateImagePath(path: String?) = _uiState.update { it.copy(imagePath = path) }
 
     fun addGenre() {
         val currentInput = _uiState.value.genreInput.trim()
@@ -86,11 +96,18 @@ class AddEditViewModel(
             type = currentState.type,
             rating = currentState.rating,
             review = currentState.review.trim(),
-            genres = currentState.genres
+            genres = currentState.genres,
+            imagePath = currentState.imagePath
         )
 
         viewModelScope.launch {
             repository.insertMedia(mediaItem)
+
+            if (originalImagePath != null && originalImagePath != currentState.imagePath) {
+                withContext(Dispatchers.IO) {
+                    deleteImageFromInternalStorage(originalImagePath)
+                }
+            }
             onNavigateBack()
         }
     }
