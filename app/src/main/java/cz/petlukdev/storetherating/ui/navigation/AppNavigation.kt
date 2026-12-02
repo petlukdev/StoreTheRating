@@ -12,6 +12,8 @@ import androidx.navigation.navArgument
 import cz.petlukdev.storetherating.data.repository.MediaRepository
 import cz.petlukdev.storetherating.ui.add_edit.AddEditScreen
 import cz.petlukdev.storetherating.ui.add_edit.AddEditViewModel
+import cz.petlukdev.storetherating.ui.detail.MediaDetailScreen
+import cz.petlukdev.storetherating.ui.detail.MediaDetailViewModel
 import cz.petlukdev.storetherating.ui.list.MediaListScreen
 import cz.petlukdev.storetherating.ui.list.MediaListViewModel
 
@@ -32,7 +34,7 @@ fun AppNavigation(repository: MediaRepository) {
 
             MediaListScreen(
                 viewModel = listViewModel,
-                navigateToDetail = { id -> navController.navigate("edit/$id") },    // temp
+                navigateToDetail = { id -> navController.navigate("detail/$id") },
                 navigateToAdd = { navController.navigate("add") }
             )
         }
@@ -50,6 +52,26 @@ fun AppNavigation(repository: MediaRepository) {
             AddEditScreen(
                 viewModel = addViewModel,
                 onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "detail/{mediaId}",
+            arguments = listOf(navArgument("mediaId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val detailViewModel = viewModel<MediaDetailViewModel>(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                        return MediaDetailViewModel(repository, backStackEntry.savedStateHandle) as T
+                    }
+                }
+            )
+
+            MediaDetailScreen(
+                viewModel = detailViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToEdit = { id -> navController.navigate("edit/$id") }
             )
         }
 
