@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import cz.petlukdev.storetherating.data.local.deleteImageFromInternalStorage
 import cz.petlukdev.storetherating.data.model.MediaItem
 import cz.petlukdev.storetherating.data.model.MediaType
+import cz.petlukdev.storetherating.data.model.PredefinedGenres
 import cz.petlukdev.storetherating.data.repository.MediaRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,20 +69,35 @@ class AddEditViewModel(
 
     fun updateImagePath(path: String?) = _uiState.update { it.copy(imagePath = path) }
 
-    fun addGenre() {
-        val currentInput = _uiState.value.genreInput.trim()
-        if (currentInput.isNotEmpty() && !_uiState.value.genres.contains(currentInput)) {
-            _uiState.update {
-                it.copy(
-                    genres = it.genres + currentInput,
-                    genreInput = ""
-                )
+    fun toggleGenre(genre: String) {
+        _uiState.update { state ->
+            val updatedGenres = if (state.genres.contains(genre)) {
+                state.genres - genre
+            } else {
+                state.genres + genre
             }
+            state.copy(genres = updatedGenres)
         }
     }
 
-    fun removeGenre(genre: String) {
-        _uiState.update { it.copy(genres = it.genres - genre) }
+    fun addGenre() {
+        val currentInput = _uiState.value.genreInput.trim()
+        if (currentInput.isEmpty()) return
+
+        val matchedPredefined = PredefinedGenres.entries.find { it.displayName.equals(currentInput, ignoreCase = true) }?.displayName
+        val genreToAdd = matchedPredefined ?: currentInput
+
+        val alreadySelected = _uiState.value.genres.any { it.equals(genreToAdd, ignoreCase = true) }
+        if (!alreadySelected) {
+            _uiState.update {
+                it.copy(
+                    genres = it.genres + genreToAdd,
+                    genreInput = ""
+                )
+            }
+        } else {
+            _uiState.update { it.copy(genreInput = "") }
+        }
     }
 
     fun saveMedia(onNavigateBack: () -> Unit) {

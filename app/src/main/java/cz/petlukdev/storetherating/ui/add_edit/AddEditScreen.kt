@@ -26,8 +26,9 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import cz.petlukdev.storetherating.data.local.saveImageToInternalStorage
 import cz.petlukdev.storetherating.data.model.MediaType
-import cz.petlukdev.storetherating.ui.components.GenreChip
+import cz.petlukdev.storetherating.data.model.PredefinedGenres
 import cz.petlukdev.storetherating.ui.components.StarRatingBar
+import cz.petlukdev.storetherating.ui.symbols.Add
 import cz.petlukdev.storetherating.ui.symbols.ArrowBack
 import java.io.File
 
@@ -154,31 +155,50 @@ fun AddEditScreen(
             }
 
             // Žánry
-            Column {
-                OutlinedTextField(
-                    value = uiState.genreInput,
-                    onValueChange = viewModel::updateGenreInput,
-                    label = { Text("Add genre (for example: Action)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { viewModel.addGenre() })
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "Genres",
+                    style = MaterialTheme.typography.labelLarge
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                val displayedGenres = remember(uiState.genres) {
+                    (PredefinedGenres.entries.map { it.displayName } + uiState.genres).distinct()
+                }
 
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    uiState.genres.forEach { genre ->
-                        GenreChip(
-                            genre = genre,
-                            modifier = Modifier.clickable { viewModel.removeGenre(genre) }
+                    displayedGenres.forEach { genre ->
+                        val isSelected = uiState.genres.contains(genre)
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { viewModel.toggleGenre(genre) },
+                            label = { Text(genre) }
                         )
                     }
                 }
+
+                OutlinedTextField(
+                    value = uiState.genreInput,
+                    onValueChange = viewModel::updateGenreInput,
+                    label = { Text("Your genres") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    trailingIcon = {
+                        if (uiState.genreInput.isNotBlank()) {
+                            IconButton(onClick = viewModel::addGenre) {
+                                Icon(
+                                    imageVector = Add,
+                                    contentDescription = "Add genre"
+                                )
+                            }
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { viewModel.addGenre() })
+                )
             }
 
             // Hodnocení
