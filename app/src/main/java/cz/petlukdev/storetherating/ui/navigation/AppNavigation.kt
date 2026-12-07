@@ -22,9 +22,14 @@ import cz.petlukdev.storetherating.ui.detail.MediaDetailScreen
 import cz.petlukdev.storetherating.ui.detail.MediaDetailViewModel
 import cz.petlukdev.storetherating.ui.list.MediaListScreen
 import cz.petlukdev.storetherating.ui.list.MediaListViewModel
+import cz.petlukdev.storetherating.ui.theme.ThemeMode
 
 @Composable
-fun AppNavigation(repository: MediaRepository) {
+fun AppNavigation(
+    repository: MediaRepository,
+    currentThemeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: (ThemeMode) -> Unit = {}
+) {
     val navController = rememberNavController()
 
     NavHost(
@@ -68,7 +73,9 @@ fun AppNavigation(repository: MediaRepository) {
             MediaListScreen(
                 viewModel = listViewModel,
                 navigateToDetail = { id -> navController.navigateSafely("detail/$id") },
-                navigateToAdd = { navController.navigateSafely("add") }
+                navigateToAdd = { navController.navigateSafely("add") },
+                currentThemeMode = currentThemeMode,
+                onThemeModeChange = onThemeModeChange
             )
         }
 

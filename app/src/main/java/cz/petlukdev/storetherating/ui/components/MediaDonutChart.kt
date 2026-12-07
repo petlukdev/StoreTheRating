@@ -27,6 +27,8 @@ fun MediaDonutChart(
     modifier: Modifier = Modifier
 ) {
     val totalCount = booksCount + moviesCount + tvShowsCount + gameCount + otherCount
+    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val otherColor = MaterialTheme.colorScheme.outline
 
     Box(
         modifier = modifier.size(160.dp),
@@ -42,7 +44,7 @@ fun MediaDonutChart(
             val sweepOther = if (totalCount > 0) 360f * (otherCount.toFloat() / totalCount) else 0f
 
             drawArc(
-                color = Color(0xFFE5E2EC),
+                color = trackColor,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -91,7 +93,7 @@ fun MediaDonutChart(
 
             if (sweepOther > 0f) {
                 drawArc(
-                    color = Color(0xFF191A20),
+                    color = otherColor,
                     startAngle = -90f + sweepBooks + sweepMovies + sweepTvShows + sweepGames,
                     sweepAngle = sweepOther,
                     useCenter = false,
