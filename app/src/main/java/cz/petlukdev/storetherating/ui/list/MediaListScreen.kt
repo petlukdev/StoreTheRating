@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -13,12 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,9 +31,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.petlukdev.storetherating.data.model.MediaItem
 import cz.petlukdev.storetherating.data.model.MediaType
@@ -36,7 +43,13 @@ import cz.petlukdev.storetherating.ui.components.MediaListItem
 import cz.petlukdev.storetherating.ui.components.StatisticCard
 import cz.petlukdev.storetherating.ui.symbols.Add
 import cz.petlukdev.storetherating.ui.symbols.Close
+import cz.petlukdev.storetherating.ui.symbols.List_Alt
+import cz.petlukdev.storetherating.ui.symbols.Pie_Chart
 import cz.petlukdev.storetherating.ui.symbols.Search
+
+private enum class PortraitTab {
+    LIST, STATS
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,92 +66,166 @@ fun MediaListScreen(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    var selectedTab by rememberSaveable { mutableStateOf(PortraitTab.LIST) }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "My Database",
-                        fontWeight = FontWeight.Bold
+                        if (!isLandscape && selectedTab == PortraitTab.STATS) "Statistics"
+                        else "My Database"
                     )
                 }
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = navigateToAdd) {
-                Icon(
-                    imageVector = Add,
-                    contentDescription = "Add new entry"
-                )
+            if (isLandscape || selectedTab == PortraitTab.LIST) {
+                FloatingActionButton(onClick = navigateToAdd) {
+                    Icon(
+                        imageVector = Add,
+                        contentDescription = "Add new entry"
+                    )
+                }
+            }
+        },
+        bottomBar = {
+            if (!isLandscape) {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = selectedTab == PortraitTab.LIST,
+                        onClick = { selectedTab = PortraitTab.LIST },
+                        icon = {
+                            Icon(
+                                imageVector = List_Alt,
+                                contentDescription = "Database"
+                            )
+                        },
+                        label = { Text("Database") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == PortraitTab.STATS,
+                        onClick = { selectedTab = PortraitTab.STATS },
+                        icon = {
+                            Icon(
+                                imageVector = Pie_Chart,
+                                contentDescription = "Statistics"
+                            )
+                        },
+                        label = { Text("Statistics") }
+                    )
+                }
             }
         },
         modifier = modifier
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-        ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text("Search by title or genre...") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Search,
-                        contentDescription = "Search"
-                    )
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(
-                                imageVector = Close,
-                                contentDescription = "Clear Search"
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(24.dp),
+        if (isLandscape) {
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            )
+                    .padding(innerPadding)
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Column(modifier = Modifier.weight(1.4f)) {
+                    SearchAndFilterSection(
+                        searchQuery = searchQuery,
+                        onSearchQueryChange = viewModel::updateSearchQuery,
+                        selectedFilter = selectedFilter,
+                        onFilterSelected = viewModel::setFilter
+                    )
+                    MediaList(
+                        items = uiState.items,
+                        onItemClick = navigateToDetail
+                    )
+                }
 
-            FilterRow(
-                selectedFilter = selectedFilter,
-                onFilterSelected = viewModel::setFilter,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-
-            if (isLandscape) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.weight(1f)) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 8.dp)
+                ) {
+                    StatisticCard(
+                        booksCount = uiState.allItems.count { it.type == MediaType.BOOK },
+                        moviesCount = uiState.allItems.count { it.type == MediaType.MOVIE },
+                        tvShowsCount = uiState.allItems.count { it.type == MediaType.TV_SHOW },
+                        gameCount = uiState.allItems.count { it.type == MediaType.GAME },
+                        otherCount = uiState.allItems.count { it.type == MediaType.OTHER }
+                    )
+                }
+            }
+        } else {
+            when (selectedTab) {
+                PortraitTab.LIST -> {
+                    Column(
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .fillMaxSize()
+                    ) {
+                        SearchAndFilterSection(
+                            searchQuery = searchQuery,
+                            onSearchQueryChange = viewModel::updateSearchQuery,
+                            selectedFilter = selectedFilter,
+                            onFilterSelected = viewModel::setFilter
+                        )
                         MediaList(
                             items = uiState.items,
-                            navigateToDetail = navigateToDetail
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f).padding(end = 16.dp, bottom = 16.dp)) {
-                        val allItems = uiState.allItems
-                        StatisticCard(
-                            booksCount = allItems.count { it.type == MediaType.BOOK },
-                            moviesCount = allItems.count { it.type == MediaType.MOVIE },
-                            tvShowsCount = allItems.count { it.type == MediaType.TV_SHOW },
-                            gameCount = allItems.count { it.type == MediaType.GAME },
-                            otherCount = allItems.count { it.type == MediaType.OTHER }
+                            onItemClick = navigateToDetail
                         )
                     }
                 }
-            } else {
-                MediaList(
-                    items = uiState.items,
-                    navigateToDetail = navigateToDetail
-                )
+                PortraitTab.STATS -> {
+                    StatsTabContent(
+                        allItems = uiState.allItems,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+fun SearchAndFilterSection(
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    selectedFilter: MediaType?,
+    onFilterSelected: (MediaType?) -> Unit
+) {
+    OutlinedTextField(
+        value = searchQuery,
+        onValueChange = onSearchQueryChange,
+        placeholder = { Text("Search by title or genre...") },
+        leadingIcon = {
+            Icon(
+                imageVector = Search,
+                contentDescription = "Search"
+            )
+        },
+        trailingIcon = {
+            if (searchQuery.isNotEmpty()) {
+                IconButton(onClick = { onSearchQueryChange("") }) {
+                    Icon(
+                        imageVector = Close,
+                        contentDescription = "Clear Search"
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+    )
+
+    FilterRow(
+        selectedFilter = selectedFilter,
+        onFilterSelected = onFilterSelected,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
 }
 
 @Composable
@@ -171,7 +258,7 @@ private fun FilterRow(
 @Composable
 private fun MediaList(
     items: List<MediaItem>,
-    navigateToDetail: (Int) -> Unit,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -184,7 +271,7 @@ private fun MediaList(
         items(items = items, key = { it.id }) { item ->
             MediaListItem(
                 item = item,
-                onClick = { navigateToDetail(item.id) }
+                onClick = { onItemClick(item.id) }
             )
         }
     }
