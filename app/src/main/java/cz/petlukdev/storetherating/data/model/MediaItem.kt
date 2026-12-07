@@ -11,6 +11,7 @@ data class MediaItem(
     val type: MediaType,
     val rating: Float,
     val genres: List<String>,
+    val description: String? = null,
     val review: String,
     val imagePath: String? = null
 )

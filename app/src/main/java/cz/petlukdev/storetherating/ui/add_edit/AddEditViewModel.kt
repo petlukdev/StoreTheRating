@@ -20,6 +20,7 @@ data class AddEditUiState(
     val title: String = "",
     val type: MediaType = MediaType.MOVIE,
     val rating: Float = 0f,
+    val description: String = "",
     val review: String = "",
     val genres: List<String> = emptyList(),
     val genreInput: String = "",
@@ -46,6 +47,7 @@ class AddEditViewModel(
                             title = item.title,
                             type = item.type,
                             rating = item.rating,
+                            description = item.description ?: "",
                             review = item.review,
                             genres = item.genres,
                             imagePath = item.imagePath
@@ -62,6 +64,8 @@ class AddEditViewModel(
     fun updateType(newType: MediaType) = _uiState.update { it.copy(type = newType) }
 
     fun updateRating(newRating: Float) = _uiState.update { it.copy(rating = newRating) }
+
+    fun updateDescription(newDescription: String) = _uiState.update { it.copy(description = newDescription) }
 
     fun updateReview(newReview: String) = _uiState.update { it.copy(review = newReview) }
 
@@ -109,6 +113,7 @@ class AddEditViewModel(
             title = currentState.title.trim(),
             type = currentState.type,
             rating = currentState.rating,
+            description = currentState.description.trim().ifBlank { null },
             review = currentState.review.trim(),
             genres = currentState.genres,
             imagePath = currentState.imagePath

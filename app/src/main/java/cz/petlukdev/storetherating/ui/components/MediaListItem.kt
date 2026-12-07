@@ -84,9 +84,14 @@ fun MediaListItem(
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
 
-                if (item.review.isNotBlank()) {
+                val previewText = when {
+                    !item.description.isNullOrBlank() -> item.description
+                    item.review.isNotBlank() -> item.review
+                    else -> null
+                }
+                if (previewText != null) {
                     Text(
-                        text = item.review,
+                        text = previewText,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

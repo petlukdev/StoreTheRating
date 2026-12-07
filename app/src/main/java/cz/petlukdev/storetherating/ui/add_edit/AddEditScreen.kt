@@ -211,6 +211,17 @@ fun AddEditScreen(
                 )
             }
 
+            // Popis
+            OutlinedTextField(
+                value = uiState.description,
+                onValueChange = viewModel::updateDescription,
+                label = { Text("Description") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp),
+                maxLines = 4
+            )
+
             // Recenze
             OutlinedTextField(
                 value = uiState.review,

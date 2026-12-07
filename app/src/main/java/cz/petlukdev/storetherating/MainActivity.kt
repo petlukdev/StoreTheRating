@@ -22,7 +22,8 @@ class MainActivity : ComponentActivity() {
                 applicationContext,
                 AppDatabase::class.java,
                 "StoreTheRating_DB"
-            ).fallbackToDestructiveMigration(false)
+            ).addMigrations(AppDatabase.MIGRATION_2_3)
+             .fallbackToDestructiveMigration(false)
              .build()
         val repository = MediaRepository(database.mediaDao())
 

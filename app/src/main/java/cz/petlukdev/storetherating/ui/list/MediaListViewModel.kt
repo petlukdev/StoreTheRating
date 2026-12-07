@@ -34,7 +34,8 @@ class MediaListViewModel(
             val matchesType = filter == null || item.type == filter
             val matchesQuery = query.isBlank() ||
                     item.title.contains(query, ignoreCase = true) ||
-                    item.genres.any { it.contains(query, ignoreCase = true) }
+                    item.genres.any { it.contains(query, ignoreCase = true) } ||
+                    (item.description?.contains(query, ignoreCase = true) == true)
 
             matchesType && matchesQuery
         }
