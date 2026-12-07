@@ -10,12 +10,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import cz.petlukdev.storetherating.ui.theme.CategoryBook
+import cz.petlukdev.storetherating.ui.theme.CategoryGame
+import cz.petlukdev.storetherating.ui.theme.CategoryMovie
+import cz.petlukdev.storetherating.ui.theme.CategoryOther
+import cz.petlukdev.storetherating.ui.theme.CategoryTvShow
 
 @Composable
 fun MediaDonutChart(
@@ -28,7 +32,6 @@ fun MediaDonutChart(
 ) {
     val totalCount = booksCount + moviesCount + tvShowsCount + gameCount + otherCount
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val otherColor = MaterialTheme.colorScheme.outline
 
     Box(
         modifier = modifier.size(160.dp),
@@ -53,7 +56,7 @@ fun MediaDonutChart(
 
             if (sweepBooks > 0f) {
                 drawArc(
-                    color = Color(0xFF6750A4),
+                    color = CategoryBook,
                     startAngle = -90f,
                     sweepAngle = sweepBooks,
                     useCenter = false,
@@ -63,7 +66,7 @@ fun MediaDonutChart(
 
             if (sweepMovies > 0f) {
                 drawArc(
-                    color = Color(0xFFD0BCFF),
+                    color = CategoryMovie,
                     startAngle = -90f + sweepBooks,
                     sweepAngle = sweepMovies,
                     useCenter = false,
@@ -73,7 +76,7 @@ fun MediaDonutChart(
 
             if (sweepTvShows > 0f) {
                 drawArc(
-                    color = Color(0xFF625B71),
+                    color = CategoryTvShow,
                     startAngle = -90f + sweepBooks + sweepMovies,
                     sweepAngle = sweepTvShows,
                     useCenter = false,
@@ -83,7 +86,7 @@ fun MediaDonutChart(
 
             if (sweepGames > 0f) {
                 drawArc(
-                    color = Color(0xFF7D5260),
+                    color = CategoryGame,
                     startAngle = -90f + sweepBooks + sweepMovies + sweepTvShows,
                     sweepAngle = sweepGames,
                     useCenter = false,
@@ -93,7 +96,7 @@ fun MediaDonutChart(
 
             if (sweepOther > 0f) {
                 drawArc(
-                    color = otherColor,
+                    color = CategoryOther,
                     startAngle = -90f + sweepBooks + sweepMovies + sweepTvShows + sweepGames,
                     sweepAngle = sweepOther,
                     useCenter = false,

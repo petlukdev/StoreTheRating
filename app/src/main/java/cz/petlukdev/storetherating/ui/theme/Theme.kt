@@ -11,21 +11,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = IndigoPrimaryDark,
+    onPrimary = IndigoOnPrimaryDark,
+    primaryContainer = IndigoPrimaryContainerDark,
+    onPrimaryContainer = IndigoOnPrimaryContainerDark,
+    secondary = TealSecondaryDark,
+    onSecondary = TealOnSecondaryDark,
+    secondaryContainer = TealSecondaryContainerDark,
+    onSecondaryContainer = TealOnSecondaryContainerDark,
+    tertiary = CoralTertiaryDark,
+    onTertiary = CoralOnTertiaryDark,
+    tertiaryContainer = CoralTertiaryContainerDark,
+    onTertiaryContainer = CoralOnTertiaryContainerDark,
+    background = SlateBackgroundDark,
+    onBackground = SlateOnBackgroundDark,
+    surface = SlateSurfaceDark,
+    onSurface = SlateOnSurfaceDark,
+    surfaceVariant = SlateSurfaceVariantDark,
+    onSurfaceVariant = SlateOnSurfaceVariantDark,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = IndigoPrimaryLight,
+    onPrimary = IndigoOnPrimaryLight,
+    primaryContainer = IndigoPrimaryContainerLight,
+    onPrimaryContainer = IndigoOnPrimaryContainerLight,
+    secondary = TealSecondaryLight,
+    onSecondary = TealOnSecondaryLight,
+    secondaryContainer = TealSecondaryContainerLight,
+    onSecondaryContainer = TealOnSecondaryContainerLight,
+    tertiary = CoralTertiaryLight,
+    onTertiary = CoralOnTertiaryLight,
+    tertiaryContainer = CoralTertiaryContainerLight,
+    onTertiaryContainer = CoralOnTertiaryContainerLight,
+    background = SlateBackgroundLight,
+    onBackground = SlateOnBackgroundLight,
+    surface = SlateSurfaceLight,
+    onSurface = SlateOnSurfaceLight,
+    surfaceVariant = SlateSurfaceVariantLight,
+    onSurfaceVariant = SlateOnSurfaceVariantLight,
 )
 
 @Composable
 fun StoreTheRatingTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
