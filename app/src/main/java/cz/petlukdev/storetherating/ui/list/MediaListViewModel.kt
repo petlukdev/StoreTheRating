@@ -22,14 +22,21 @@ class MediaListViewModel(
     private val _selectedFilter = MutableStateFlow<MediaType?>(null)
     val selectedFilter: StateFlow<MediaType?> = _selectedFilter
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery
+
     val uiState: StateFlow<MediaListUiState> = combine(
         repository.getAllMediaStream(),
-        _selectedFilter
-    ) { items, filter ->
-        val filteredItems = if (filter == null) {
-            items
-        } else {
-            items.filter { it.type == filter }
+        _selectedFilter,
+        _searchQuery
+    ) { items, filter, query ->
+        val filteredItems = items.filter { item ->
+            val matchesType = filter == null || item.type == filter
+            val matchesQuery = query.isBlank() ||
+                    item.title.contains(query, ignoreCase = true) ||
+                    item.genres.any { it.contains(query, ignoreCase = true) }
+
+            matchesType && matchesQuery
         }
         MediaListUiState(items = filteredItems, allItems = items)
     }.stateIn(
@@ -40,5 +47,9 @@ class MediaListViewModel(
 
     fun setFilter(mediaType: MediaType?) {
         _selectedFilter.value = mediaType
+    }
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
     }
 }
