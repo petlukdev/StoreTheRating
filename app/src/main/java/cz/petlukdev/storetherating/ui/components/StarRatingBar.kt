@@ -1,6 +1,7 @@
 package cz.petlukdev.storetherating.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -9,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cz.petlukdev.storetherating.ui.symbols.StarFilled
 import cz.petlukdev.storetherating.ui.symbols.StarOutlined
@@ -17,21 +19,28 @@ import cz.petlukdev.storetherating.ui.symbols.StarOutlined
 fun StarRatingBar(
     rating: Float,
     modifier: Modifier = Modifier,
+    starSize: Dp = 20.dp,
+    starSpacing: Dp = 4.dp,
     onRatingChanged: ((Float) -> Unit)? = null
 ) {
-    Row(modifier = modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(starSpacing)
+    ) {
         for (i in 1..5) {
-            val icon = if (i <= rating) StarFilled else StarOutlined
+            val isFilled = i <= rating
             Icon(
-                imageVector = icon,
-                contentDescription = "Rating: $i",
-                tint = Color(0xFFFFC107),
+                imageVector = if (isFilled) StarFilled else StarOutlined,
+                contentDescription = "Star $i",
+                tint = if (isFilled) Color(0xFFFFC107) else Color(0xFFFFC107).copy(alpha = 0.6f),
                 modifier = Modifier
-                    .size(28.dp)
-                    .padding(1.dp)
+                    .size(starSize)
                     .then(
                         if (onRatingChanged != null) {
-                            Modifier.clickable { onRatingChanged(i.toFloat()) }
+                            Modifier.clickable {
+                                val newRating = if (i.toFloat() == rating) 0 else i
+                                onRatingChanged(newRating.toFloat())
+                            }
                         } else {
                             Modifier
                         }

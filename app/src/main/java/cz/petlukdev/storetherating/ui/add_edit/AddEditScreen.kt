@@ -238,6 +238,8 @@ private fun AddEditFormFields(
             Spacer(modifier = Modifier.height(4.dp))
             StarRatingBar(
                 rating = uiState.rating,
+                starSize = 42.dp,
+                starSpacing = 8.dp,
                 onRatingChanged = viewModel::updateRating
             )
         }

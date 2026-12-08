@@ -191,7 +191,11 @@ private fun DetailHeaderSection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        StarRatingBar(rating = item.rating)
+        StarRatingBar(
+            rating = item.rating,
+            starSize = 42.dp,
+            starSpacing = 6.dp
+        )
     }
 }
 
