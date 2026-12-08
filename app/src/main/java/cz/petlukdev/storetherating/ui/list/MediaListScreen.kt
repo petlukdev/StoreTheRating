@@ -84,6 +84,14 @@ fun MediaListScreen(
                     )
                 },
                 actions = {
+                    if (isLandscape) {
+                        IconButton(onClick = navigateToAdd) {
+                            Icon(
+                                imageVector = Add,
+                                contentDescription = "Add new entry"
+                            )
+                        }
+                    }
                     ThemeMenu(
                         currentThemeMode = currentThemeMode,
                         onThemeModeChange = onThemeModeChange
@@ -92,7 +100,7 @@ fun MediaListScreen(
             )
         },
         floatingActionButton = {
-            if (isLandscape || selectedTab == PortraitTab.LIST) {
+            if (!isLandscape && selectedTab == PortraitTab.LIST) {
                 FloatingActionButton(onClick = navigateToAdd) {
                     Icon(
                         imageVector = Add,
@@ -142,18 +150,15 @@ fun MediaListScreen(
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(modifier = Modifier.weight(1.4f)) {
-                    SearchAndFilterSection(
-                        searchQuery = searchQuery,
-                        onSearchQueryChange = viewModel::updateSearchQuery,
-                        selectedFilter = selectedFilter,
-                        onFilterSelected = viewModel::setFilter
-                    )
-                    MediaList(
-                        items = uiState.items,
-                        onItemClick = navigateToDetail
-                    )
-                }
+                ListWithFiltersContent(
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = viewModel::updateSearchQuery,
+                    selectedFilter = selectedFilter,
+                    onFilterSelected = viewModel::setFilter,
+                    items = uiState.items,
+                    onItemClick = navigateToDetail,
+                    modifier = Modifier.weight(1.4f)
+                )
 
                 Box(
                     modifier = Modifier
@@ -174,24 +179,19 @@ fun MediaListScreen(
         } else {
             when (selectedTab) {
                 PortraitTab.LIST -> {
-                    Column(
+                    ListWithFiltersContent(
+                        searchQuery = searchQuery,
+                        onSearchQueryChange = viewModel::updateSearchQuery,
+                        selectedFilter = selectedFilter,
+                        onFilterSelected = viewModel::setFilter,
+                        items = uiState.items,
+                        onItemClick = navigateToDetail,
                         modifier = Modifier
                             .padding(innerPadding)
                             .consumeWindowInsets(innerPadding)
                             .imePadding()
                             .fillMaxSize()
-                    ) {
-                        SearchAndFilterSection(
-                            searchQuery = searchQuery,
-                            onSearchQueryChange = viewModel::updateSearchQuery,
-                            selectedFilter = selectedFilter,
-                            onFilterSelected = viewModel::setFilter
-                        )
-                        MediaList(
-                            items = uiState.items,
-                            onItemClick = navigateToDetail
-                        )
-                    }
+                    )
                 }
                 PortraitTab.STATS -> {
                     StatsTabContent(
@@ -297,5 +297,29 @@ private fun MediaList(
                 onClick = { onItemClick(item.id) }
             )
         }
+    }
+}
+
+@Composable
+private fun ListWithFiltersContent(
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    selectedFilter: MediaType?,
+    onFilterSelected: (MediaType?) -> Unit,
+    items: List<MediaItem>,
+    onItemClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        SearchAndFilterSection(
+            searchQuery = searchQuery,
+            onSearchQueryChange = onSearchQueryChange,
+            selectedFilter = selectedFilter,
+            onFilterSelected = onFilterSelected
+        )
+        MediaList(
+            items = items,
+            onItemClick = onItemClick
+        )
     }
 }
