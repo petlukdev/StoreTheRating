@@ -7,6 +7,7 @@ import cz.petlukdev.storetherating.data.remote.api.IgdbApi
 import cz.petlukdev.storetherating.data.remote.api.OpenLibraryApi
 import cz.petlukdev.storetherating.data.remote.api.TmdbApi
 import cz.petlukdev.storetherating.data.remote.api.TwitchAuthApi
+import cz.petlukdev.storetherating.data.remote.model.ApiKeyValidationResult
 import cz.petlukdev.storetherating.data.remote.model.OnlineSearchResult
 import kotlinx.coroutines.flow.first
 import okhttp3.MediaType.Companion.toMediaType
@@ -30,6 +31,56 @@ class OnlineSearchRepository(
             MediaType.GAME -> searchIgdb(query, keys)
             MediaType.BOOK -> searchOpenLibrary(query)
             MediaType.OTHER -> emptyList()
+        }
+    }
+
+    suspend fun validateTmdbKey(apiKey: String): ApiKeyValidationResult {
+        val trimmed = apiKey.trim()
+        if (trimmed.isBlank()) {
+            return ApiKeyValidationResult.Error("Enter TMDB API key first.")
+        }
+        return try {
+            val response = tmdbApi.validateApiKey(trimmed)
+            if (response.success) {
+                ApiKeyValidationResult.Success("TMDB key is valid.")
+            } else {
+                ApiKeyValidationResult.Error("Invalid TMDB API key.")
+            }
+        } catch (e: retrofit2.HttpException) {
+            if (e.code() == 401) {
+                ApiKeyValidationResult.Error("Invalid TMDB API key (401).")
+            } else {
+                ApiKeyValidationResult.Error("TMDB server error (${e.code()}).")
+            }
+        } catch (e: Exception) {
+            ApiKeyValidationResult.Error("Connection failed. Check internet.")
+        }
+    }
+
+    suspend fun validateIgdbKeys(clientId: String, clientSecret: String): ApiKeyValidationResult {
+        val trimmedId = clientId.trim()
+        val trimmedSecret = clientSecret.trim()
+        if (trimmedId.isBlank() || trimmedSecret.isBlank()) {
+            return ApiKeyValidationResult.Error("Enter both Client ID and Secret.")
+        }
+        return try {
+            val response = twitchAuthApi.getAccessToken(
+                clientId = trimmedId,
+                clientSecret = trimmedSecret
+            )
+            if (response.access_token.isNotBlank()) {
+                ApiKeyValidationResult.Success("IGDB credentials are valid.")
+            } else {
+                ApiKeyValidationResult.Error("Failed to obtain Twitch token.")
+            }
+        } catch (e: retrofit2.HttpException) {
+            if (e.code() == 400 || e.code() == 401 || e.code() == 403) {
+                ApiKeyValidationResult.Error("Invalid Client ID or Secret.")
+            } else {
+                ApiKeyValidationResult.Error("Twitch auth error (${e.code()}).")
+            }
+        } catch (e: Exception) {
+            ApiKeyValidationResult.Error("Connection failed. Check internet.")
         }
     }
 

@@ -97,7 +97,9 @@ fun AppNavigation(
                     coroutineScope.launch {
                         apiKeysPreferences.saveKeys(tmdbKey, igdbClientId, igdbClientSecret)
                     }
-                }
+                },
+                onTestTmdbKey = onlineSearchRepository::validateTmdbKey,
+                onTestIgdbKeys = onlineSearchRepository::validateIgdbKeys
             )
         }
 

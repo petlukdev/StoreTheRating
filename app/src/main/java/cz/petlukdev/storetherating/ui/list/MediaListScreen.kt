@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import cz.petlukdev.storetherating.data.local.UserApiKeys
 import cz.petlukdev.storetherating.data.model.MediaItem
 import cz.petlukdev.storetherating.data.model.MediaType
+import cz.petlukdev.storetherating.data.remote.model.ApiKeyValidationResult
 import cz.petlukdev.storetherating.ui.components.ApiKeysDialog
 import cz.petlukdev.storetherating.ui.components.MediaListItem
 import cz.petlukdev.storetherating.ui.components.StatisticCard
@@ -65,11 +66,13 @@ fun MediaListScreen(
     viewModel: MediaListViewModel,
     navigateToDetail: (Int) -> Unit,
     navigateToAdd: () -> Unit,
-    modifier: Modifier = Modifier,
     currentThemeMode: ThemeMode = ThemeMode.SYSTEM,
     onThemeModeChange: (ThemeMode) -> Unit = {},
     currentApiKeys: UserApiKeys = UserApiKeys(),
-    onSaveApiKeys: (String, String, String) -> Unit = { _, _, _ -> }
+    onSaveApiKeys: (String, String, String) -> Unit = { _, _, _ -> },
+    onTestTmdbKey: suspend (String) -> ApiKeyValidationResult = { ApiKeyValidationResult.Idle },
+    onTestIgdbKeys: suspend (String, String) -> ApiKeyValidationResult = { _, _ -> ApiKeyValidationResult.Idle },
+    modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
@@ -225,7 +228,9 @@ fun MediaListScreen(
         ApiKeysDialog(
             currentKeys = currentApiKeys,
             onDismiss = { showApiKeysDialog = false },
-            onSave = onSaveApiKeys
+            onSave = onSaveApiKeys,
+            onTestTmdbKey = onTestTmdbKey,
+            onTestIgdbKeys = onTestIgdbKeys
         )
     }
 }

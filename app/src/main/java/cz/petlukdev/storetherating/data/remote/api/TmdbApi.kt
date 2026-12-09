@@ -4,6 +4,11 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface TmdbApi {
+    @GET("authentication")
+    suspend fun validateApiKey(
+        @Query("api_key") apiKey: String
+    ): TmdbAuthResponse
+
     @GET("search/multi")
     suspend fun searchMulti(
         @Query("api_key") apiKey: String,
@@ -12,6 +17,7 @@ interface TmdbApi {
     ): TmdbResponse
 }
 
+data class TmdbAuthResponse(val success: Boolean = false)
 data class TmdbResponse(val results: List<TmdbItem> = emptyList())
 data class TmdbItem(
     val id: Int,
