@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "cz.petlukdev.storetherating"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "cz.petlukdev.storetherating"
@@ -48,8 +48,12 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.logging.interceptor)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
