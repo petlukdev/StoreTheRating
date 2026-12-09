@@ -9,5 +9,7 @@ data class OnlineSearchResult(
     val type: MediaType,
     val description: String,
     val genres: List<String>,
-    val posterUrl: String?
+    val thumbnailUrl: String?,
+    val posterUrl: String?,
+    val subtitle: String? = null
 )

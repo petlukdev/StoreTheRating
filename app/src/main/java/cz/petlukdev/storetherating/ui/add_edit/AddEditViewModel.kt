@@ -1,8 +1,10 @@
 package cz.petlukdev.storetherating.ui.add_edit
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.petlukdev.storetherating.data.local.deleteImageFromInternalStorage
+import cz.petlukdev.storetherating.data.local.downloadImageToInternalStorage
 import cz.petlukdev.storetherating.data.model.MediaItem
 import cz.petlukdev.storetherating.data.model.MediaType
 import cz.petlukdev.storetherating.data.model.PredefinedGenres
@@ -128,6 +130,39 @@ class AddEditViewModel(
                 }
             }
             onNavigateBack()
+        }
+    }
+
+    fun prefillFromOnline(
+        context: Context,
+        title: String,
+        type: MediaType,
+        description: String,
+        genres: List<String>,
+        posterUrl: String?,
+        fallbackThumbnailUrl: String? = null
+    ) {
+        _uiState.update {
+            it.copy(
+                title = title,
+                type = type,
+                description = description,
+                genres = genres
+            )
+        }
+
+        val primaryUrl = posterUrl ?: fallbackThumbnailUrl
+        if (!primaryUrl.isNullOrBlank()) {
+            viewModelScope.launch {
+                val localPath = downloadImageToInternalStorage(context, primaryUrl)
+                    ?: fallbackThumbnailUrl?.takeIf { it != primaryUrl }?.let {
+                        downloadImageToInternalStorage(context, it)
+                    }
+
+                if (localPath != null) {
+                    _uiState.update { it.copy(imagePath = localPath) }
+                }
+            }
         }
     }
 }

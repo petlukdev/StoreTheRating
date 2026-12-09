@@ -34,18 +34,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
+import cz.petlukdev.storetherating.data.local.UserApiKeys
 import cz.petlukdev.storetherating.data.model.MediaItem
 import cz.petlukdev.storetherating.data.model.MediaType
+import cz.petlukdev.storetherating.ui.components.ApiKeysDialog
 import cz.petlukdev.storetherating.ui.components.MediaListItem
 import cz.petlukdev.storetherating.ui.components.StatisticCard
 import cz.petlukdev.storetherating.ui.components.ThemeMenu
 import cz.petlukdev.storetherating.ui.symbols.Add
 import cz.petlukdev.storetherating.ui.symbols.Close
+import cz.petlukdev.storetherating.ui.symbols.Key
 import cz.petlukdev.storetherating.ui.symbols.List_Alt
 import cz.petlukdev.storetherating.ui.symbols.Pie_Chart
 import cz.petlukdev.storetherating.ui.symbols.Search
@@ -63,7 +67,9 @@ fun MediaListScreen(
     navigateToAdd: () -> Unit,
     modifier: Modifier = Modifier,
     currentThemeMode: ThemeMode = ThemeMode.SYSTEM,
-    onThemeModeChange: (ThemeMode) -> Unit = {}
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+    currentApiKeys: UserApiKeys = UserApiKeys(),
+    onSaveApiKeys: (String, String, String) -> Unit = { _, _, _ -> }
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
@@ -73,6 +79,7 @@ fun MediaListScreen(
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     var selectedTab by rememberSaveable { mutableStateOf(PortraitTab.LIST) }
+    var showApiKeysDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -84,6 +91,14 @@ fun MediaListScreen(
                     )
                 },
                 actions = {
+                    if (isLandscape || selectedTab == PortraitTab.LIST) {
+                        IconButton(onClick = { showApiKeysDialog = true }) {
+                            Icon(
+                                imageVector = Key,
+                                contentDescription = "Configure API keys"
+                            )
+                        }
+                    }
                     if (isLandscape) {
                         IconButton(onClick = navigateToAdd) {
                             Icon(
@@ -204,6 +219,14 @@ fun MediaListScreen(
                 }
             }
         }
+    }
+
+    if (showApiKeysDialog) {
+        ApiKeysDialog(
+            currentKeys = currentApiKeys,
+            onDismiss = { showApiKeysDialog = false },
+            onSave = onSaveApiKeys
+        )
     }
 }
 

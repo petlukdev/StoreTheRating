@@ -25,8 +25,6 @@ class OnlineSearchRepository(
         if (query.isBlank()) return emptyList()
         val keys = apiKeysPreferences.apiKeysFlow.first()
 
-        if (!keys.hasAnyOnlineSearchEnabled) return emptyList()
-
         return when (type) {
             MediaType.MOVIE, MediaType.TV_SHOW -> searchTmdb(query, type, keys)
             MediaType.GAME -> searchIgdb(query, keys)
@@ -52,7 +50,8 @@ class OnlineSearchRepository(
                     year = (item.release_date ?: item.first_air_date)?.take(4),
                     type = type,
                     description = item.overview ?: "",
-                    genres = emptyList(),
+                    genres = item.genre_ids?.mapNotNull { tmdbGenreMap[it] }?.distinct() ?: emptyList(),
+                    thumbnailUrl = item.poster_path?.let { "https://image.tmdb.org/t/p/w185$it" },
                     posterUrl = item.poster_path?.let { "https://image.tmdb.org/t/p/w500$it" }
                 )
             }
@@ -80,7 +79,7 @@ class OnlineSearchRepository(
         val sanitizedQuery = query.replace("\"", "\\\"")
         val apicalypseQuery = """
             search "$sanitizedQuery";
-            fields name, summary, first_release_date, cover.image_id, genres.name;
+            fields name, summary, first_release_date, cover.image_id, genres.name, platforms.abbreviation, platforms.name, game_type.type;
             limit 20;
         """.trimIndent()
 
@@ -98,13 +97,31 @@ class OnlineSearchRepository(
                     .toString()
             }
 
+            val platformsText = game.platforms
+                ?.mapNotNull { it.abbreviation ?: it.name }
+                ?.take(4)
+                ?.joinToString(", ")
+
+            val editionType = game.game_type?.type?.takeIf {
+                !it.equals("Main Game", ignoreCase = true)
+            }
+
+            val subtitleText = listOfNotNull(
+                platformsText?.takeIf { it.isNotBlank() },
+                editionType
+            ).joinToString(" • ").ifBlank { null }
+
             OnlineSearchResult(
                 externalId = game.id.toString(),
                 title = game.name,
+                subtitle = subtitleText,
                 year = releaseYear,
                 type = MediaType.GAME,
                 description = game.summary ?: "",
                 genres = game.genres?.map { it.name } ?: emptyList(),
+                thumbnailUrl = game.cover?.image_id?.let { imageId ->
+                    "https://images.igdb.com/igdb/image/upload/t_cover_small/$imageId.jpg"
+                },
                 posterUrl = game.cover?.image_id?.let { imageId ->
                     "https://images.igdb.com/igdb/image/upload/t_cover_big/$imageId.jpg"
                 }
@@ -119,10 +136,35 @@ class OnlineSearchRepository(
                 title = doc.title,
                 year = doc.first_publish_year?.toString(),
                 type = MediaType.BOOK,
-                description = "",
-                genres = doc.subject?.take(3) ?: emptyList(),
+                description = doc.first_sentence?.firstOrNull() ?: "",
+                genres = doc.subject
+                    ?.filter { it.length in 3..25 && !it.contains(",") }
+                    ?.take(4)
+                    ?: emptyList(),
+                thumbnailUrl = doc.cover_i?.let { "https://covers.openlibrary.org/b/id/$it-S.jpg" },
                 posterUrl = doc.cover_i?.let { "https://covers.openlibrary.org/b/id/$it-L.jpg" }
             )
         }
     }
+
+    private val tmdbGenreMap = mapOf(
+        28 to "Action", 10759 to "Action",
+        12 to "Adventure",
+        16 to "Animation",
+        35 to "Comedy",
+        80 to "Crime",
+        99 to "Documentary",
+        18 to "Drama",
+        10751 to "Family",
+        14 to "Fantasy", 10765 to "Sci-Fi",
+        36 to "History",
+        27 to "Horror",
+        10402 to "Music",
+        9648 to "Mystery",
+        10749 to "Romance",
+        878 to "Sci-Fi",
+        53 to "Thriller",
+        10752 to "War", 10768 to "War",
+        37 to "Western"
+    )
 }

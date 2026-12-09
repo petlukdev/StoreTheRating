@@ -35,13 +35,12 @@ data class IgdbGameDto(
     val summary: String?,
     val first_release_date: Long?,
     val cover: IgdbCoverDto?,
-    val genres: List<IgdbGenreDto>?
+    val genres: List<IgdbGenreDto>?,
+    val platforms: List<IgdbPlatformDto>?,
+    val game_type: IgdbGameTypeDto?
 )
 
-data class IgdbCoverDto(
-    val image_id: String?
-)
-
-data class IgdbGenreDto(
-    val name: String
-)
+data class IgdbCoverDto(val image_id: String?)
+data class IgdbGenreDto(val name: String)
+data class IgdbPlatformDto(val abbreviation: String?, val name: String?)
+data class IgdbGameTypeDto(val type: String?)

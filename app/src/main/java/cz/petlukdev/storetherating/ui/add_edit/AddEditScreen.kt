@@ -34,6 +34,7 @@ import cz.petlukdev.storetherating.ui.components.MediaPoster
 import cz.petlukdev.storetherating.ui.components.StarRatingBar
 import cz.petlukdev.storetherating.ui.symbols.Add
 import cz.petlukdev.storetherating.ui.symbols.ArrowBack
+import cz.petlukdev.storetherating.ui.symbols.Search
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -41,6 +42,7 @@ import java.io.File
 fun AddEditScreen(
     viewModel: AddEditViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToOnlineSearch: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -65,6 +67,19 @@ fun AddEditScreen(
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (uiState.id == null) {
+                        TextButton(onClick = onNavigateToOnlineSearch) {
+                            Icon(
+                                imageVector = Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Autofill")
+                        }
                     }
                 }
             )
