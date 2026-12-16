@@ -6,6 +6,8 @@
 
 An Android application for storing and managing ratings, reviews, and personal collections of media (movies, TV shows, books, and video games).
 
+[Download APK here](https://github.com/petlukdev/StoreTheRating/releases/download/1.0/StoreTheRating_release_v1.apk)
+
 📢 **Please note**
 
 - Designed for Android devices running Android 10.0 (API level 29) or higher.
